@@ -13,35 +13,38 @@ How it works: an evdi virtual monitor → capture changed frames → JPEG → US
 
 Windows support (Virtual Display Driver + DXGI) is written but **untested**.
 
-## Setup (Linux)
-Needs [uv](https://docs.astral.sh/uv/) and `evdi` / `libevdi` (already on Bazzite; otherwise install them from your distro).
+## Install (Linux)
+```sh
+curl -fsSL https://raw.githubusercontent.com/rem029/rem029-jlgscreen/main/install.sh | bash
+```
+Run the same line again to **update**. To **uninstall**, add `-s -- --uninstall` after `bash`.
+
+It installs [uv](https://docs.astral.sh/uv/) if needed, puts the app in `~/.jlscreen`, adds the `jlscreen` command, sets up the
+udev rules and `evdi` module (asks for your sudo password once) and starts it at login.
+You need `evdi` + `libevdi` from your distro (already on Bazzite). Reboot once if the screen stays dark.
+
+Then place the new screen in **System Settings → Display & Monitor**.
+
+<details><summary>Manual install</summary>
 
 ```sh
-# 1. Let your user open the screen, and keep ModemManager off it
 echo 'SUBSYSTEM=="tty", ATTRS{idVendor}=="33c3", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"' | sudo tee /etc/udev/rules.d/61-jungle-leopard-screen.rules
-
-# 2. Load evdi at boot with one virtual monitor your user can open
+echo 'SUBSYSTEM=="drm", KERNEL=="card*", DRIVERS=="evdi", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/62-evdi-jlscreen.rules
 echo evdi | sudo tee /etc/modules-load.d/evdi.conf
 echo 'options evdi initial_device_count=1' | sudo tee /etc/modprobe.d/evdi-jlscreen.conf
-echo 'SUBSYSTEM=="drm", KERNEL=="card*", DRIVERS=="evdi", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/62-evdi-jlscreen.rules
 sudo udevadm control --reload && sudo udevadm trigger && sudo modprobe evdi
-
-# 3. Install
 git clone https://github.com/rem029/rem029-jlgscreen ~/jlscreen && cd ~/jlscreen && uv sync
-
-# 4. Start at login
-cp contrib/jlscreen.service ~/.config/systemd/user/
-systemctl --user enable --now jlscreen
+cp contrib/jlscreen.service ~/.config/systemd/user/ && systemctl --user enable --now jlscreen
 ```
-The screen then appears in **System Settings → Display & Monitor**: place it where you like.
+</details>
 
 ## Usage
 | Command | What it does |
 |---|---|
-| `uv run jlscreen run [--fps 30]` | Run the virtual monitor (what the service does) |
-| `uv run jlscreen info` | Show the screen's model, firmware, size and brightness |
-| `uv run jlscreen test` | Show a test picture for 10 s |
-| `uv run jlscreen brightness 0-100` | Set brightness (stop the service first) |
+| `jlscreen run [--fps 30]` | Run the virtual monitor (what the service does) |
+| `jlscreen info` | Show the screen's model, firmware, size and brightness |
+| `jlscreen test` | Show a test picture for 10 s |
+| `jlscreen brightness 0-100` | Set brightness (stop the service first) |
 
 Service: `systemctl --user restart jlscreen`, log: `journalctl --user -u jlscreen -n 20`.
 
