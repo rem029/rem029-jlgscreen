@@ -1,0 +1,12 @@
+[Unit]
+Description=Jungle Leopard case screen as extended monitor (evdi)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/jlscreen/.venv/bin/jlscreen run --fps 30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

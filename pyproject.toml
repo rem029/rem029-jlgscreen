@@ -1,0 +1,18 @@
+[project]
+name = "jlscreen"
+version = "0.1.0"
+description = "Use a Jungle Leopard USB screen as an extended monitor (Linux evdi / Windows virtual display)"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pyserial>=3.5",
+    "dxcam>=0.0.5; sys_platform == 'win32'",
+]
+
+[project.scripts]
+jlscreen = "jlscreen.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
