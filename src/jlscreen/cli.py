@@ -1,6 +1,6 @@
 """jlscreen: use a Jungle Leopard USB screen as an extended monitor.
 
-  jlscreen run [--fps 60] [--rotation 90]   virtual monitor -> screen (main mode)
+  jlscreen run [--fps N] [--rotation 90]    virtual monitor -> screen (main mode); fps = refresh rate set in Display settings, --fps caps it
   jlscreen info                             print what the screen reports
   jlscreen test                             show a test pattern for 10 s
   jlscreen brightness 0-100
@@ -143,7 +143,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="jlscreen", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--fps", type=float, default=60)
+    r.add_argument("--fps", type=float, default=None, help="max fps (default: follow the refresh rate set in Display settings)")
     r.add_argument("--rotation", type=int, default=90, choices=[0, 90, 180, 270])
     sub.add_parser("info")
     t = sub.add_parser("test")

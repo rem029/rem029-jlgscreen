@@ -41,7 +41,7 @@ cp contrib/jlscreen.service ~/.config/systemd/user/ && systemctl --user enable -
 ## Usage
 | Command | What it does |
 |---|---|
-| `jlscreen run [--fps 30]` | Run the virtual monitor (what the service does) |
+| `jlscreen run [--fps N]` | Run the virtual monitor (what the service does). Frame rate = the refresh rate picked for the screen in Display settings ; `--fps` only caps it |
 | `jlscreen info` | Show the screen's model, firmware, size and brightness |
 | `jlscreen test` | Show a test picture for 10 s |
 | `jlscreen brightness 0-100` | Set brightness (stop the service first) |
@@ -54,3 +54,14 @@ Idea similar to [JungleDesktop](https://github.com/The-Geek-Freaks/JungleDesktop
 
 ## License
 MIT
+
+## Frame rate (refresh rate)
+
+jlscreen sends frames at the refresh rate picked for the screen in Display settings (on Linux).
+The screen only reports 60 Hz, and KDE hides modes smaller than 640x480 that the screen does not mark as preferred, so add the other rates once as KDE custom modes:
+
+```
+for r in 50 40 30 20 15 10; do kscreen-doctor output.DVI-I-1.addCustomMode.1920.462.${r}000.full; done
+```
+
+Then pick one in System Settings → Display & Monitor → the Jungle Leopard screen → Refresh rate, or `kscreen-doctor output.DVI-I-1.mode.<id>` (ids: `kscreen-doctor -o`). KDE remembers it. A lower rate also makes KDE redraw that screen less often. Remove a custom mode: `kscreen-doctor output.DVI-I-1.removeCustomMode.<index>`.
