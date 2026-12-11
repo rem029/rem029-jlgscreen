@@ -4,7 +4,7 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=%h/jlscreen/.venv/bin/jlscreen run --fps 30
+ExecStart=%h/jlscreen/.venv/bin/jlscreen run
 Restart=on-failure
 RestartSec=5
 
