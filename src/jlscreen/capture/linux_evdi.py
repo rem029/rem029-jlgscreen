@@ -69,7 +69,7 @@ BUF_ID = 1
 class EvdiMonitor:
     """Yields full desktop frames (HxWx3 RGB) of the virtual monitor whenever something changed."""
 
-    def __init__(self, width: int = 1920, height: int = 462, hz: int = 60):
+    def __init__(self, width: int = 1920, height: int = 462):
         self.w, self.h = width, height
         self.handle = None
         for n in range(32):
@@ -87,7 +87,7 @@ class EvdiMonitor:
         self._ctx = EventContext(DPMS(self._on_dpms), MODE(self._on_mode), UPDATE(self._on_update),
                                  CRTC(self._on_crtc), None, None, None, None)
         lib.evdi_enable_cursor_events(self.handle, False)  # cursor gets painted into the frame
-        e = edid.build(width, height, hz)
+        e = edid.build(width, height)  # one 60 Hz mode; other rates = KDE custom modes (README)
         lib.evdi_connect(self.handle, e, len(e), width * height)
         self.fd = lib.evdi_get_event_ready(self.handle)
 
@@ -111,6 +111,7 @@ class EvdiMonitor:
         self._buf = Buffer(BUF_ID, self._fb.ctypes.data, mode.width, mode.height, stride, self._rects, MAX_RECTS)
         lib.evdi_register_buffer(self.handle, self._buf)
         self.updated = False
+        print(f"mode {mode.width}x{mode.height} @ {mode.refresh_rate} Hz", flush=True)
 
     # -- public -------------------------------------------------------------
     def _pump(self, timeout: float) -> None:
@@ -118,14 +119,18 @@ class EvdiMonitor:
         if r:
             lib.evdi_handle_events(self.handle, C.byref(self._ctx))
 
-    def frames(self, fps: float = 60):
-        """Generator of RGB frames, at most `fps` per second. Yields None when the monitor is off."""
-        period = 1.0 / fps
+    def frames(self, max_fps: float | None = None):
+        """Generator of RGB frames at the refresh rate picked in the display settings
+        (capped at `max_fps` if given). Yields None when the monitor is off."""
         while True:
             if self._fb is None:          # not enabled in Display settings yet
                 self._pump(0.5)
                 continue
             t0 = time.monotonic()
+            fps = self.mode.refresh_rate or 60
+            if max_fps:
+                fps = min(fps, max_fps)
+            period = 1.0 / fps
             if lib.evdi_request_update(self.handle, BUF_ID):
                 self.updated = True
             while not self.updated:

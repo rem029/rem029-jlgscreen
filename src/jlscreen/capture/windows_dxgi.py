@@ -25,8 +25,8 @@ class DxgiMonitor:
             raise RuntimeError(f"no {width}x{height} monitor: install Virtual Display Driver and add that resolution")
         self.cam = dxcam.create(device_idx=target[0], output_idx=target[1], output_color="RGB")
 
-    def frames(self, fps: float = 60):
-        period = 1.0 / fps
+    def frames(self, max_fps: float | None = None):
+        period = 1.0 / (max_fps or 60)
         while True:
             t0 = time.monotonic()
             frame = self.cam.grab()   # None when nothing changed
